@@ -4,6 +4,58 @@ title: Changelog
 
 import CollapsibleContent from '../../components/site/CollapsibleContent.astro';
 
+## Update 12/18/26: version 9.1.0
+
+Here are the patch notes for version 9.1.0.
+
+**New Year event**
+
+- **The Shattered Star** runs from **December 18, 2026 through January 17, 2027** (UTC).
+- Collect Star Dust (`star_dust`) from monsters, resource nodes, and raids. Trade it with the Archaeologist to rebuild the New Year's Star.
+
+**Star Dust drops**
+
+| Source | Base drop rate | Reward |
+|---|---|---|
+| Normal monsters, elites, and bosses | 1% | 1 Star Dust per successful drop |
+| Gathering | 0.5% | 1 Star Dust per successful drop |
+| Raids | Guaranteed | 1 Star Dust per 20,000 damage dealt, up to 5 per account per raid |
+
+**New items**
+
+- **New Year's Star** (`new_year_star`, Lvl 20) is an artifact that grants **+25% damage, +8% critical strike, +100 prospecting, and +5 haste**.
+- **Champagne** (`champagne`, Lvl 20) is a utility that grants **+25% fire, water, earth, and air damage** for one fight.
+- Star Dust and Star Fragments (`star_fragment`) can be traded on the Grand Exchange. The New Year's Star is non-tradeable.
+
+**NPC shops**
+
+| NPC | You give | You receive |
+|---|---|---|
+| Archaeologist | 100 Star Dust | 1 Star Fragment |
+| Archaeologist | 6 Star Fragments | 1 New Year's Star |
+| Nomadic Merchant | 1 Star Dust | 1 Champagne |
+| Nomadic Merchant | 1 Star Fragment | 600 gold |
+
+**Community goal**
+
+- Help the server reach **2,027 Star Fragments** to unlock the **Starforged** badge (`new_year_2027`).
+- Each fragment purchased from the Archaeologist counts toward the goal, even if you later spend or sell it. Grand Exchange purchases do not count.
+- Once the goal is reached, every account that bought at least one fragment from the Archaeologist receives the badge automatically. Accounts that make their first qualifying purchase later in the event also receive it.
+
+**Gems Shop**
+
+- Added the **New Year Pack** for **$20**, available during the event. It includes **2,500 Gems**, the **Midnight** skin, and **1 Member Token** redeemable for 30 days of membership.
+
+**API changes**
+
+- During the event, `GET /` includes `data.community_event` with the event code, name, target, progress, contributor count, completion status, and badge code. Progress updates every minute.
+- NPC trades now match both the NPC and the item code. Use `GET /npcs/items?code=star_fragment` to see both offers, or add the `npc` filter to select a merchant.
+- `GET /gems_shop/` now returns `data.new_year_pack_available`. When available, use `POST /my/buy_gems` with `quantity` set to `2500` to start checkout.
+
+**Fixes**
+
+- Corrected the claim endpoint in the description of `GET /my/pending_items` to `POST /my/{name}/action/claim_item/{id}`.
+
 ## Update 09/30/26: version 9.0.0
 
 Here’s the patch notes for version 9.0.0.
