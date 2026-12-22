@@ -495,6 +495,7 @@ function sdkSnippetFor(operation) {
   if (path === '/tasks/rewards') return [...prelude, '', start, '    result = client.tasks.get_all_rewards(page=1, size=50)', '    print(result)'].join('\n');
   if (path === '/tasks/rewards/{code}') return [...prelude, '', start, '    result = client.tasks.get_reward("task_coin_bag")', '    print(result)'].join('\n');
 
+  if (path === '/grandexchange/stats') return [...prelude, '', start, '    stats = client.grand_exchange.get_stats()', '    print(stats.listed_items, stats.stats_24h.trades)'].join('\n');
   if (path === '/grandexchange/orders') return [...prelude, '', start, '    result = client.grand_exchange.get_orders(code="copper_ore", page=1, size=50)', '    print(result)'].join('\n');
   if (path === '/grandexchange/history/{code}') return [...prelude, '', start, '    result = client.grand_exchange.get_history("copper_ore", page=1, size=50)', '    print(result)'].join('\n');
   if (path === '/grandexchange/orders/{id}') return [...prelude, '', start, '    result = client.grand_exchange.get_order("ORDER_ID")', '    print(result)'].join('\n');

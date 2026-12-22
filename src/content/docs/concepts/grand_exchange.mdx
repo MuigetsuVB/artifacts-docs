@@ -6,11 +6,65 @@ description: "Player-to-player marketplace for buying, selling, and trading item
 import ApiSdkTabs from '../../../components/site/ApiSdkTabs.astro';
 
  
-The Grand Exchange lets you buy and sell items with other players through **sell orders** and **buy orders**. To interact with the Grand Exchange, your character must be on a map containing a Grand Exchange. For more information about maps, see [Maps and Movement](/concepts/maps_and_movement/).
+The Grand Exchange lets you buy and sell items with other players through **sell orders** and **buy orders**. You can read market data from anywhere. To trade, your character must be on a map containing a Grand Exchange. See [Maps and Movement](/concepts/maps_and_movement/).
 
 :::note
 There is a limit of **100 active orders** (sell + buy combined) per account.
 :::
+
+## Market statistics
+
+`GET /grandexchange/stats` returns a public snapshot of the entire market in one request. It requires no token, parameters or pagination. The server caches the snapshot for **3 minutes**. Use `data.updated_at` as the reference time and wait until `data.expires_at` before refreshing.
+
+The following examples find the five items with the most trades in the last 24 hours.
+
+<ApiSdkTabs apiUrl="https://api.artifactsmmo.com/docs/#/operations/get_grand_exchange_stats_grandexchange_stats_get">
+  <Fragment slot="api-curl">
+```bash
+curl -fsS 'https://api.artifactsmmo.com/grandexchange/stats' |
+  jq '.data.items | sort_by(.stats_24h.trades) | reverse | .[:5][] | {code, trades: .stats_24h.trades}'
+```
+  </Fragment>
+  <Fragment slot="api-javascript">
+```js
+const response = await fetch('https://api.artifactsmmo.com/grandexchange/stats');
+if (!response.ok) throw new Error(`HTTP ${response.status}`);
+const { data } = await response.json();
+const top = data.items.sort((a, b) => b.stats_24h.trades - a.stats_24h.trades).slice(0, 5);
+for (const item of top) console.log(item.code, item.stats_24h.trades);
+```
+  </Fragment>
+  <Fragment slot="api-python">
+```python
+import requests
+
+response = requests.get("https://api.artifactsmmo.com/grandexchange/stats", timeout=10)
+response.raise_for_status()
+items = response.json()["data"]["items"]
+for item in sorted(items, key=lambda i: i["stats_24h"]["trades"], reverse=True)[:5]:
+    print(item["code"], item["stats_24h"]["trades"])
+```
+  </Fragment>
+</ApiSdkTabs>
+
+With the Python SDK (`artifacts-mmo` 0.2.7+), call `client.grand_exchange.get_stats()` or `await client.grand_exchange.get_stats()` for the async client. The SDK unwraps `data` for you.
+
+### Reading the snapshot
+
+- `listed_items` counts distinct items with open orders. `items` also includes items traded in the last seven days, even if they have since sold out.
+- `sell_orders` and `buy_orders` count open orders across the market and on each item. For quantities, use the item's `available` (units for sale) and `requested` (units wanted).
+- `stats_24h` and `stats_7d` cover rolling periods ending at `updated_at`. Both the market and each item report `trades` (each execution, including partial fills), `units` (quantity traded) and `gold` (gross value before fees).
+
+Each entry in `data.items` identifies the item by `code` and `name` and includes the following market data.
+
+| Item fields | Meaning |
+| --- | --- |
+| `lowest_ask`, `best_bid`, `spread` | Lowest sell price, highest buy price and their difference (ask minus bid). The spread needs both sides. |
+| `last_price`, `last_trade_at` | Unit price and time of the latest trade within seven days. |
+| `stats_24h` and `stats_7d` prices | `low` and `high` are executed unit prices. `average` is total gold divided by units, rounded to two decimals. |
+| `daily_trades` | Seven consecutive 24-hour trade counts, oldest first. The last value equals `stats_24h.trades`. |
+
+Missing prices are `null`. For example, an item can have a current sell price but no recent trades. Check [open orders](#browse-orders) before placing an order, as prices may have changed since the snapshot.
 
 ## Browse orders
 
